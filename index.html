@@ -487,6 +487,7 @@ span.bt{display:none}
       <div id="pg-home" class="page active">
         <div class="hero"><h2 id="hero-title">مرحباً</h2><p id="hero-sub">نظرة عامة على حسابات العمارة</p><div class="hero-dot"></div><div class="hero-dot"></div><div class="hero-dot"></div></div>
         <div class="dash-grid" id="home-dash"></div>
+        <div style="margin-bottom:14px"><button class="btn btn-p" onclick="Exporter.balances()"><i class="fas fa-file-invoice-dollar"></i> كشف أرصدة الملاك</button></div>
         <div class="g-card" style="padding:18px"><h3 style="font-size:.85rem;font-weight:700;margin-bottom:12px"><i class="fas fa-screwdriver-wrench" style="color:var(--warn);margin-left:6px"></i>مستحقات الشهر لكل شقة</h3><div id="home-bars"></div></div>
       </div>
       <div id="pg-maintenance" class="page">
@@ -497,7 +498,7 @@ span.bt{display:none}
         <div class="g-card" style="padding:18px"><h3 style="font-size:.85rem;font-weight:700;margin-bottom:12px"><i class="fas fa-screwdriver-wrench" style="color:var(--warn);margin-left:6px"></i>مستحقات الصيانة لكل شقة</h3><div id="maint-bars"></div></div>
       </div>
       <div id="pg-combined" class="page">
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px"><button class="btn" onclick="App.go('settings')"><i class="fas fa-user-plus"></i><span class="bt"> إدارة الملاك</span></button><button class="btn btn-p" onclick="Exporter.combined()"><i class="fas fa-file-pdf"></i><span class="bt"> تصدير PDF</span></button></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px"><button class="btn" onclick="App.go('settings')"><i class="fas fa-user-plus"></i><span class="bt"> إدارة الملاك</span></button><button class="btn btn-p" onclick="Exporter.balances()"><i class="fas fa-file-invoice-dollar"></i> كشف أرصدة الملاك</button><button class="btn" onclick="Exporter.combined()"><i class="fas fa-file-pdf"></i><span class="bt"> تصدير PDF</span></button></div>
         <div class="dash-grid" id="comb-dash"></div>
         <div class="g-card sec"><div class="sec-head"><h2><i class="fas fa-users" style="color:var(--water)"></i>حسابات الملاك <span class="badge" id="comb-cnt">0</span></h2></div><div class="apt-grid" id="comb-body"></div><div class="apt-summary" id="comb-foot"></div></div>
       </div>
@@ -1882,6 +1883,19 @@ const Exporter = {
   _card(l,v){ return '<div class="card"><span class="l">'+l+'</span><span class="v">'+v+'</span></div>'; },
   _head(d,title){ return '<div style="text-align:center;margin-bottom:18px"><h2 style="font-size:1.2rem">'+title+'</h2><p>'+U.esc(d.meta.buildingName)+' — '+U.esc(d.currentPeriod.label)+' &nbsp;|&nbsp; تاريخ الطباعة: '+new Date().toLocaleDateString('ar-EG')+'</p></div>'; },
   _run(title,keys){ const d=DB.get(); if(!d){ U.toast('لا توجد بيانات','warn'); return; } const x=Reports.tables(d); this._go(U.esc(title+'_'+d.meta.buildingName+'_'+d.currentPeriod.label),this._head(d,title)+keys.map(k=>x[k]).join('')); },
+  balances(){
+    const d=DB.get(); if(!d){ U.toast('لا توجد بيانات','warn'); return; }
+    const v=x=>Math.abs(x)>0.009?U.fmt(x):'—';
+    let credit=0, debt=0;
+    const rows=Owners.groups().map((g,i)=>{
+      const has=Math.max(0,g.t.rem), on=Math.max(0,-g.t.rem); credit+=has; debt+=on;
+      const prev=g.t.prev<-0.009?'عليه '+U.fmt(-g.t.prev):g.t.prev>0.009?'له '+U.fmt(g.t.prev):'—';
+      return '<tr><td>'+(i+1)+'</td><td>'+U.esc(g.name)+'</td><td>'+g.apts.map(a=>U.esc(a.number)).join(' ، ')+'</td><td>'+prev+'</td><td>'+v(g.t.due)+'</td><td>'+v(g.t.paid)+'</td><td style="color:#0a7a45">'+v(has)+'</td><td style="color:#b3202a;font-weight:700">'+v(on)+'</td></tr>';
+    }).join('');
+    const t=Calc.sum(d.maintenance.apartments);
+    this._go(U.esc('كشف أرصدة الملاك_'+d.currentPeriod.label),this._head(d,'كشف أرصدة الملاك')+
+      '<table><thead><tr><th>م</th><th>المالك</th><th>الشقق</th><th>رصيد سابق</th><th>مستحق الشهر</th><th>المدفوع</th><th>رصيد له</th><th>رصيد عليه</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td></td><td>الإجمالي</td><td></td><td></td><td>'+v(t.due)+'</td><td>'+v(t.paid)+'</td><td>'+v(credit)+'</td><td>'+v(debt)+'</td></tr></tfoot></table>');
+  },
   maintenance(){ this._run('كشف حساب الصيانة',['items','apts']); },
   combined(){ this._run('كشف حسابات الملاك',['owners']); },
   full(){ this._run('التقرير الكلي',['owners','apts','items']); }

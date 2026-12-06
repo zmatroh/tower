@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>برج زهرة مطروح</title>
+<title>إدارة العمارة</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -436,6 +436,10 @@ span.bt{display:none}
 .own-acts{display:flex;gap:6px}
 .own-apt{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;margin-bottom:5px;border:1px solid var(--border);border-radius:8px;font-size:.8rem;cursor:pointer}
 [data-theme="ipad"] .btn-p,[data-theme="legacy"] .btn-p{background:var(--accent);color:#fff;border-color:var(--accent)}
+.home-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:14px}
+.home-acts .btn{justify-content:center;padding:12px}
+.wa-row{border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;font-size:.8rem}
+.wa-f{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
 </style>
 </head>
 <body>
@@ -450,7 +454,7 @@ span.bt{display:none}
 <div class="app">
   <div id="sb-ov" class="sb-overlay" onclick="App.toggleSB()"></div>
   <aside id="sidebar" class="sidebar">
-    <div class="sb-logo"><div class="sb-icon"><i class="fas fa-building"></i></div><h1>برج زهرة مطروح<small>إدارة الصيانة والملاك</small></h1></div>
+    <div class="sb-logo"><div class="sb-icon"><i class="fas fa-building"></i></div><h1>إدارة العمارة<small>إدارة الصيانة والملاك</small></h1></div>
     <nav class="sb-nav">
       <a data-page="home" class="active" onclick="App.go('home')"><i class="fas fa-house"></i>الرئيسية</a>
       <a data-page="maintenance" onclick="App.go('maintenance')"><i class="fas fa-screwdriver-wrench"></i>الصيانة</a>
@@ -486,7 +490,13 @@ span.bt{display:none}
       <div id="pg-home" class="page active">
         <div class="hero"><h2 id="hero-title">مرحباً</h2><p id="hero-sub">نظرة عامة على حسابات العمارة</p><div class="hero-dot"></div><div class="hero-dot"></div><div class="hero-dot"></div></div>
         <div class="dash-grid" id="home-dash"></div>
-        <div style="margin-bottom:14px"><button class="btn btn-p" onclick="Exporter.balances()"><i class="fas fa-file-invoice-dollar"></i> كشف أرصدة الملاك</button></div>
+        <div class="home-acts">
+          <button class="btn btn-p" onclick="Exporter.balances()"><i class="fas fa-file-invoice-dollar"></i> كشف أرصدة الملاك</button>
+          <button class="btn btn-p" onclick="Exporter.paid()"><i class="fas fa-circle-check"></i> كشف المسددين</button>
+          <button class="btn btn-p" onclick="Expenses.print()"><i class="fas fa-receipt"></i> كشف المصروفات</button>
+          <button class="btn" onclick="Expenses.modal()"><i class="fas fa-plus"></i> إضافة مصروف</button>
+          <button class="btn" onclick="WA.open()"><i class="fab fa-whatsapp"></i> استيراد من الواتس</button>
+        </div>
         <div class="g-card" style="padding:18px"><h3 style="font-size:.85rem;font-weight:700;margin-bottom:12px"><i class="fas fa-screwdriver-wrench" style="color:var(--warn);margin-left:6px"></i>مستحقات الشهر لكل شقة</h3><div id="home-bars"></div></div>
       </div>
       <div id="pg-maintenance" class="page">
@@ -548,6 +558,7 @@ span.bt{display:none}
         </div>
         <div class="g-card" style="padding:24px;max-width:600px;margin-top:16px"><h2 style="font-size:1rem;margin-bottom:20px"><i class="fas fa-gear" style="color:var(--accent);margin-left:8px"></i>إعدادات العمارة</h2><div class="fg"><label>اسم العمارة</label><input type="text" class="fc" id="s-name"></div><div class="fg"><label>العملة</label><input type="text" class="fc" id="s-currency"></div><div class="fg"><label>تسمية الشهر الحالي</label><input type="text" class="fc" id="s-period"></div><div class="fg"><label>أرقام الشقق (مفصولة بـ /)</label><input type="text" class="fc" id="s-maint-apts"></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn btn-p" onclick="Settings.save()"><i class="fas fa-save"></i> حفظ</button><button class="btn btn-d" onclick="Settings.rollover()"><i class="fas fa-forward"></i> ترحيل الشهر</button></div></div>
         <div class="g-card" style="padding:24px;max-width:600px;margin-top:16px"><h2 style="font-size:1rem;margin-bottom:6px"><i class="fas fa-users" style="color:var(--accent);margin-left:8px"></i>الملاك وتوزيع الشقق</h2><p style="font-size:.78rem;color:var(--muted);margin-bottom:14px">أضف المالك ثم حدد شققه. يمكنك تغيير الملكية في أي وقت، ورصيد الشقة ينتقل معها.</p><div class="fr"><div class="fg"><label>اسم المالك</label><input type="text" class="fc" id="own-name" onkeydown="if(event.key==='Enter')Owners.add()"></div><div class="fg"><label>الهاتف (اختياري)</label><input type="tel" class="fc" id="own-phone" onkeydown="if(event.key==='Enter')Owners.add()"></div></div><button class="btn btn-p" onclick="Owners.add()"><i class="fas fa-user-plus"></i> إضافة مالك</button><div id="own-list" style="margin-top:12px"></div></div>
+        <div class="g-card" style="padding:24px;max-width:600px;margin-top:16px"><h2 style="font-size:1rem;margin-bottom:6px"><i class="fas fa-link" style="color:var(--accent);margin-left:8px"></i>روابط الربط (خاصة بهذه النسخة)</h2><p style="font-size:.78rem;color:var(--muted);margin-bottom:14px">اتركها فارغة والتطبيق يعمل محلياً بدون مزامنة. تُحفظ على هذا الجهاز لهذه النسخة فقط.</p><div class="fg"><label>رابط Google Apps Script (ينتهي بـ /exec)</label><input type="text" class="fc" id="l-sheet" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec"></div><div class="fg"><label>مجلد Google Drive (الرابط أو المعرّف)</label><input type="text" class="fc" id="l-drive" dir="ltr" placeholder="https://drive.google.com/drive/folders/..."></div><div class="fg"><label>كود العمارة (يجب أن يتطابق على كل الأجهزة)</label><input type="text" class="fc" id="l-key" dir="ltr"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-p" onclick="Links.save()"><i class="fas fa-save"></i> حفظ الروابط</button><button class="btn" onclick="Links.test()"><i class="fas fa-plug"></i> اختبار الاتصال</button><button class="btn" onclick="Links.copyCode()"><i class="fas fa-copy"></i> نسخ كود الإعدادات</button><button class="btn" onclick="Links.copyLink()"><i class="fas fa-share-nodes"></i> نسخ رابط الإعداد</button></div><div class="fg" style="margin-top:14px"><label>استيراد كود أو رابط إعداد</label><input type="text" class="fc" id="l-code" dir="ltr" placeholder="الصق الكود أو الرابط هنا"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="Links.importCode()"><i class="fas fa-file-import"></i> استيراد</button><button class="btn btn-d" onclick="Links.clearCache()"><i class="fas fa-broom"></i> مسح الكاش وتحديث التطبيق</button></div><div style="font-size:.72rem;color:var(--muted);margin-top:10px">إصدار التطبيق 2.0.0</div></div>
         <div class="g-card" style="padding:24px;max-width:600px;margin-top:16px"><h2 style="font-size:1rem;margin-bottom:6px"><i class="fas fa-table" style="color:var(--warn);margin-left:8px"></i>مزامنة جوجل شيت</h2><p style="font-size:.78rem;color:var(--muted);margin-bottom:16px">المزامنة تعمل تلقائياً.</p><div style="display:flex;align-items:center;gap:12px;margin-top:4px;flex-wrap:wrap"><button class="btn" onclick="Sync.pull(false)"><i class="fas fa-rotate"></i> مزامنة الآن</button><button class="btn btn-m" onclick="Sync.forcePull()"><i class="fas fa-cloud-arrow-down"></i> استيراد إجباري</button><button class="btn btn-p" onclick="Sync.forcePushNow()"><i class="fas fa-cloud-upload-alt"></i> رفع فوري</button><span id="sync-ind" style="font-size:.78rem;color:var(--muted)"></span></div></div>
         <div class="g-card" style="padding:24px;max-width:600px;margin-top:16px"><h2 style="font-size:1rem;margin-bottom:6px"><i class="fab fa-google-drive" style="color:#4285f4;margin-left:8px"></i>النسخ الاحتياطي على Drive</h2><p style="font-size:.78rem;color:var(--muted);margin-bottom:12px">عند كل مزامنة ناجحة، يُحفظ ملف JSON.</p><div id="drive-bk-status" style="padding:10px;background:rgba(255,255,255,.03);border-radius:var(--rs);border:1px solid var(--border);margin-bottom:10px"><span style="color:var(--muted);font-size:.75rem"><i class="fas fa-spinner fa-spin"></i> جارٍ التحميل...</span></div><div id="drive-bk-history" style="margin-top:12px;padding:10px;background:rgba(255,255,255,.02);border-radius:var(--rs);border:1px solid var(--border)"><span style="color:var(--muted);font-size:.75rem"><i class="fas fa-spinner fa-spin"></i> جارٍ تحميل السجل...</span></div></div>
         <div class="g-card" style="padding:24px;max-width:600px;margin-top:16px"><h2 style="font-size:1rem;margin-bottom:6px"><i class="fas fa-clock-rotate-left" style="color:var(--warn);margin-left:8px"></i>سجل النسخ الاحتياطية اليومية</h2><p style="font-size:.78rem;color:var(--muted);margin-bottom:12px">يحتفظ التطبيق بنسخة واحدة لكل يوم استخدام.</p><div id="bk-list" style="display:flex;flex-direction:column;gap:0"></div></div>
@@ -595,14 +606,69 @@ span.bt{display:none}
 //  الكود الكامل مع تصحيح الأخطاء النحوية
 // ============================================================
 
-// ====== CONFIG ======
-const CONFIG = Object.freeze({
-  // روابط ثابتة — لا تُعدَّل إلا من هنا
-  SHEET_URL: 'https://script.google.com/macros/s/AKfycbymKqRmBYr5fOiNFjjDI3kIpLvtE-GCkS2vCpXFpF7vDyAaf0TFzFJMTiEhjUTBmZhm/exec',
-  DRIVE_FOLDER_ID: '10arE0tY1mwB-1uMTmIhxGBfx9PFSSHjz',
-  BUILDING_NAME: 'برج زهرة مطروح',
-  BUILDING_KEY: 'zahret-matrouh'
-});
+// ====== إصدار التطبيق وعزل التخزين لكل نسخة ======
+const APP_VERSION = '2.0.0';
+// كل نسخة (مسار/دومين مختلف) لها تخزين مستقل، فلا تختلط بيانات عمارتين على نفس الموقع
+const NS = (function(){ try{ const p=location.origin+location.pathname.replace(/[^\/]*$/,''); let h=5381; for(const c of p) h=((h<<5)+h+c.charCodeAt(0))>>>0; return 'b'+h.toString(36)+'_'; }catch(e){ return 'b_'; } })();
+(function(){ const P=Storage.prototype, g=P.getItem, s=P.setItem, r=P.removeItem;
+  const f=k=>(typeof k==='string'&&k.indexOf('zahret_')===0)?NS+k:k;
+  P.getItem=function(k){return g.call(this,f(k));}; P.setItem=function(k,v){return s.call(this,f(k),v);}; P.removeItem=function(k){return r.call(this,f(k));};
+})();
+
+// ====== CONFIG: الروابط تُحفظ من صفحة الإعدادات (لا روابط داخل الكود) ======
+const Cfg = {
+  K:'zahret_cfg_v1',
+  get(){ try{ return JSON.parse(localStorage.getItem(this.K)||'{}')||{}; }catch(e){ return {}; } },
+  set(p){ const o=Object.assign(this.get(),p); try{ localStorage.setItem(this.K,JSON.stringify(o)); }catch(e){} return o; }
+};
+const CONFIG = {
+  get SHEET_URL(){ return String(Cfg.get().sheetUrl||'').trim(); },
+  get DRIVE_FOLDER_ID(){ return String(Cfg.get().driveFolderId||'').trim(); },
+  get BUILDING_NAME(){ return Cfg.get().buildingName||'اسم العمارة'; },
+  get BUILDING_KEY(){ let k=Cfg.get().buildingKey; if(!k){ k='b-'+Math.random().toString(36).slice(2,8); Cfg.set({buildingKey:k}); } return k; }
+};
+
+// ====== Links: إدارة الروابط من الإعدادات ======
+const Links = {
+  _v(id){ const e=document.getElementById(id); return e?e.value.trim():''; },
+  folderId(v){ const m=String(v).match(/folders\/([\w-]+)|[?&]id=([\w-]+)/); return m?(m[1]||m[2]):String(v).trim(); },
+  load(){ const c=Cfg.get(), set=(id,v)=>{ const e=document.getElementById(id); if(e) e.value=v||''; };
+    set('l-sheet',c.sheetUrl); set('l-drive',c.driveFolderId); set('l-key',CONFIG.BUILDING_KEY); },
+  save(){
+    const url=this._v('l-sheet');
+    if(url && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)){ U.toast('رابط السكريبت لازم يكون بصيغة .../exec','warn'); return; }
+    Cfg.set({ sheetUrl:url, driveFolderId:this.folderId(this._v('l-drive')), buildingKey:this._v('l-key')||CONFIG.BUILDING_KEY });
+    Sync.stop(); Sync._warned=false; if(!DB.isDemo()) Sync.start();
+    this.load(); U.toast('تم حفظ الروابط لهذه النسخة','ok');
+  },
+  async test(){
+    const u=CONFIG.SHEET_URL; if(!u){ U.toast('احفظ رابط السكريبت أولاً','warn'); return; }
+    try{ const t=await (await fetch(u)).text(); let j;
+      try{ j=JSON.parse(t); }catch(e){ U.toast('الرابط لا يرد ببيانات صحيحة — راجع النشر (أي شخص) وأصدر نسخة جديدة','err'); return; }
+      if(Sync.isForeign(j)) U.toast('الاتصال يعمل لكن الشيت عليه بيانات عمارة أخرى','warn'); else U.toast('الاتصال يعمل ✓','ok');
+    }catch(e){ U.toast('تعذّر الاتصال بالرابط','err'); }
+  },
+  code(){ const c=Cfg.get(); const o={sheetUrl:c.sheetUrl||'',driveFolderId:c.driveFolderId||'',buildingKey:CONFIG.BUILDING_KEY,buildingName:(DB.get()&&DB.get().meta.buildingName)||''};
+    return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); },
+  async _copy(t,msg){ try{ await navigator.clipboard.writeText(t); U.toast(msg,'ok'); }catch(e){ prompt('انسخ من هنا:',t); } },
+  copyCode(){ this._copy(this.code(),'تم نسخ كود الإعدادات'); },
+  copyLink(){ this._copy(location.origin+location.pathname+'#cfg='+this.code(),'تم نسخ رابط الإعداد'); },
+  apply(code){
+    try{ const m=String(code).match(/cfg=([^&\s]+)/); const o=JSON.parse(decodeURIComponent(escape(atob(m?m[1]:String(code).trim()))));
+      Cfg.set({ sheetUrl:String(o.sheetUrl||''), driveFolderId:String(o.driveFolderId||''), buildingKey:String(o.buildingKey||CONFIG.BUILDING_KEY), buildingName:String(o.buildingName||'') });
+      return true; }catch(e){ return false; }
+  },
+  importCode(){ const v=this._v('l-code'); if(!v) return;
+    if(this.apply(v)){ document.getElementById('l-code').value=''; this.load(); Sync.stop(); if(!DB.isDemo()) Sync.start(); U.toast('تم استيراد الإعدادات','ok'); } else U.toast('الكود غير صالح','err'); },
+  fromHash(){ const h=location.hash; if(h.indexOf('#cfg=')!==0) return;
+    const c=Cfg.get(); if(!c.sheetUrl || confirm('استيراد إعدادات جديدة سيستبدل الروابط الحالية. متابعة؟')) this.apply(h);
+    try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} },
+  async clearCache(){
+    if(!confirm('سيتم مسح كاش التطبيق وإعادة تحميله. بياناتك وإعداداتك لن تتأثر. متابعة؟')) return;
+    try{ for(const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for(const k of await caches.keys()) await caches.delete(k); }catch(e){}
+    location.reload();
+  }
+};
 
 // ====== Theme ======
 const Theme = {
@@ -823,6 +889,8 @@ const DB = {
              currentPeriod:{ label:per, startedAt:new Date().toISOString() },
              maintenance:{ apartments:apts, items:[] },
              paymentsLog:[],
+             expenses:[],
+             waSeen:[],
              history:[] };
   },
 
@@ -839,6 +907,8 @@ const DB = {
   migrate(d) {
     d.paymentsLog = d.paymentsLog || [];
     d.history = d.history || [];
+    d.expenses = d.expenses || [];
+    d.waSeen = d.waSeen || [];
     if (!Array.isArray(d.meta.owners)) d.meta.owners = [];
     if (!Array.isArray(d.maintenance.items)) d.maintenance.items = [];
     d.meta.maintenanceAptNumbers = d.maintenance.apartments.map(a => a.number);
@@ -1120,7 +1190,7 @@ const Sync = {
   pushTimer: null, pushing: false, pulling: false, pollTimer: null,
   _lastPullAt: 0,
   PULL_COOLDOWN: 8000,
-  DB_NAME: 'zahret_sync_queue',
+  DB_NAME: 'zahret_sync_queue_'+NS,
   STORE_NAME: 'requests',
 
   url() { return CONFIG.SHEET_URL; },
@@ -1401,12 +1471,9 @@ const Sync = {
       if(Array.isArray(r.maintenance.items) && (force||r.maintenance.items.length||!d.maintenance.items.length)) d.maintenance.items = r.maintenance.items;
     }
     d.paymentsLog = this._mergeLogs(d.paymentsLog, r.paymentsLog, force);
-    if (Array.isArray(d.paymentsLog) && d.paymentsLog.length > 30) {
-      const toArchive = d.paymentsLog.slice(0, d.paymentsLog.length - 30);
-      if (!d.history) d.history = [];
-      d.history.push({ periodLabel: d.currentPeriod.label, closedAt: new Date().toISOString(), archivedPayments: toArchive });
-      d.paymentsLog = d.paymentsLog.slice(-30);
-    }
+    if (Array.isArray(r.expenses) && (force || r.expenses.length || !(d.expenses||[]).length)) d.expenses = r.expenses;
+    if (Array.isArray(r.history) && (force || r.history.length >= (d.history||[]).length)) d.history = r.history;
+    d.waSeen = [...new Set([...(d.waSeen||[]), ...(r.waSeen||[])])];
     this._prune(d);
     DB.save(d, {skipPush:true, skipLog:true});
     Log.reset();
@@ -1651,25 +1718,34 @@ const Maint = {
     if(!n.length) return '—';
     return n.length===d.maintenance.apartments.length?'كل الشقق ('+n.length+')':n.join(' / ');
   },
+  _controls(d,a){
+    const apts=d.maintenance.apartments;
+    const opts='<option value="">بدون توجيه</option>'+apts.filter(x=>x.id!==a.id).map(x=>'<option value="'+x.id+'" '+(a.redirectTo===x.id?'selected':'')+'>'+U.esc(x.number)+'</option>').join('');
+    const ow='<option value="">بدون مالك</option>'+d.meta.owners.map(o=>'<option value="'+o.id+'" '+(a.ownerId===o.id?'selected':'')+'>'+U.esc(o.name)+'</option>').join('');
+    return '<div class="apt-fields"><div><label>المالك</label><select class="filter-sel" style="width:100%" onchange="Owners.setApt(\''+a.id+'\',this.value)">'+ow+'</select></div><div><label>توجيه المستحق</label><select class="filter-sel" style="width:100%" onchange="Maint.setRedirect(\''+a.id+'\',this.value)">'+opts+'</select></div></div>'+
+      '<div class="apt-actions" style="margin:6px 0"><button class="btn btn-sm" onclick="Maint.payModal(\''+a.id+'\')">دفع</button><button class="btn btn-sm" onclick="Maint.editModal(\''+a.id+'\')">تعديل</button><button class="btn btn-sm" onclick="Bal.open(\''+a.id+'\')">تسوية</button><button class="btn btn-sm btn-d" onclick="Maint.delApt(\''+a.id+'\')">حذف</button></div>';
+  },
+  _open:new Set(),
   renderTable(){
     const d=DB.get(), b=document.getElementById('m-apt-body'), f=document.getElementById('m-apt-foot');
     const apts=d.maintenance.apartments;
     document.getElementById('m-apt-cnt').textContent=apts.length;
     const fl=document.getElementById('m-filter').value;
-    const html=apts.map(a=>{
-      let rc='', st='—';
-      if(a.totalDue>0.009 || a.previousBalance){
-        if(a.remaining>=-0.009){ rc='r-ok'; st=a.remaining>0.009?'له رصيد':'مسدد'; } else { rc='r-err'; st='عليه'; }
-      }
+    const groups=[];
+    Owners.groups().forEach(g=>{
+      if(g.id){ if(g.apts.length) groups.push(g); }
+      else g.apts.forEach(a=>groups.push({ id:'', name:'شقة '+a.number+' (بدون مالك)', apts:[a], t:Calc.sum([a]) }));
+    });
+    const html=groups.map(g=>{
+      const rc=g.t.rem<-0.009?'r-err':((g.t.due>0.009||g.t.prev)?'r-ok':'');
       if(fl==='ok' && rc!=='r-ok') return '';
       if(fl==='no' && rc!=='r-err') return '';
-      const itc=d.maintenance.items.filter(it=>(it.aptIds||[]).includes(a.id)).length;
-      const opts='<option value="">بدون توجيه</option>'+apts.filter(x=>x.id!==a.id).map(x=>'<option value="'+x.id+'" '+(a.redirectTo===x.id?'selected':'')+'>'+U.esc(x.number)+'</option>').join('');
-      const ow='<option value="">بدون مالك</option>'+d.meta.owners.map(o=>'<option value="'+o.id+'" '+(a.ownerId===o.id?'selected':'')+'>'+U.esc(o.name)+'</option>').join('');
-      return '<div class="apt-card '+rc+'" data-apt-num="'+U.esc(a.number)+'"><div class="apt-card-h"><span style="font-weight:900;font-size:1.05rem">شقة '+U.esc(a.number)+'</span>'+(rc?'<span class="apt-badge '+rc+'"><bdi dir="rtl" lang="ar">'+st+'</bdi></span>':'')+'</div>'+
-        '<div class="apt-fields"><div><label>المالك</label><select class="filter-sel" style="width:100%" onchange="Owners.setApt(\''+a.id+'\',this.value)">'+ow+'</select></div><div><label>توجيه المستحق</label><select class="filter-sel" style="width:100%" onchange="Maint.setRedirect(\''+a.id+'\',this.value)">'+opts+'</select></div></div>'+
-        '<div class="apt-stats"><div><span class="k">مستحق الشهر ('+itc+' بند)</span><span class="v">'+U.fmt(a.duePeriod)+'</span></div><div><span class="k">رصيد سابق</span><span class="v" style="color:'+(a.previousBalance>0?'var(--ok)':a.previousBalance<0?'var(--err)':'var(--fg2)')+'">'+U.fmt(a.previousBalance)+'</span></div><div><span class="k">المدفوع</span><span class="v" style="color:var(--ok)">'+U.fmt(a.paidAmount)+'</span></div></div>'+
-        '<div class="apt-card-foot"><div class="apt-rem">'+U.netStatus(a.remaining)+'</div><div class="apt-actions"><button class="btn btn-sm btn-p" title="دفعة" onclick="Maint.payModal(\''+a.id+'\')"><i class="fas fa-money-bill"></i> دفع</button><button class="btn btn-sm btn-ic" title="تعديل القيم" onclick="Maint.editModal(\''+a.id+'\')"><i class="fas fa-pen"></i></button><button class="btn btn-sm btn-ic" title="تسوية رصيد" onclick="Bal.open(\''+a.id+'\')"><i class="fas fa-scale-balanced"></i></button><button class="btn btn-sm btn-ic" title="كشف الحساب" onclick="ApartmentStatement.open(\''+a.id+'\')"><i class="fas fa-file-invoice"></i></button><button class="btn btn-sm btn-ic btn-d" title="حذف" onclick="Maint.delApt(\''+a.id+'\')"><i class="fas fa-trash"></i></button></div></div></div>';
+      const key=g.id||g.apts[0].id, nums=g.apts.map(a=>U.esc(a.number)).join(' ، ');
+      const detail=g.apts.map(a=>'<div style="border-top:1px solid var(--border);padding-top:8px;margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:6px"><b>شقة '+U.esc(a.number)+'</b>'+U.netStatus(a.remaining)+'</div>'+this._controls(d,a)+'</div>').join('');
+      return '<div class="apt-card '+rc+'" data-apt-num="'+U.esc(g.name)+'"><div class="apt-card-h"><span style="font-weight:900;font-size:1.05rem">'+U.esc(g.name)+'</span><span class="badge">'+Owners.countText(g.apts.length)+'</span></div><p style="font-size:.78rem;color:var(--muted);margin-bottom:8px">شقق: '+nums+'</p>'+
+        '<div class="apt-stats"><div><span class="k">مستحق الشهر</span><span class="v">'+U.fmt(g.t.due)+'</span></div><div><span class="k">رصيد سابق</span><span class="v">'+U.fmt(g.t.prev)+'</span></div><div><span class="k">المدفوع</span><span class="v" style="color:var(--ok)">'+U.fmt(g.t.paid)+'</span></div></div>'+
+        '<div class="apt-card-foot"><div class="apt-rem">'+U.netStatus(g.t.rem)+'</div><div class="apt-actions"><button class="btn btn-sm btn-p" onclick="'+(g.id?'Owners.payModal':'Maint.payModal')+'(\''+key+'\')"><i class="fas fa-money-bill"></i> دفع</button><button class="btn btn-sm" onclick="ApartmentStatement.open(\''+g.apts[0].id+'\')"><i class="fas fa-file-invoice"></i> كشف</button></div></div>'+
+        '<details '+(this._open.has(key)?'open':'')+' ontoggle="Maint._open[this.open?\'add\':\'delete\'](\''+key+'\')"><summary style="cursor:pointer;font-size:.76rem;margin-top:8px">إدارة الشقق</summary>'+detail+'</details></div>';
     }).join('');
     b.innerHTML=html||'<div class="empty"><i class="fas fa-building"></i><p>لا توجد شقق</p></div>';
     const t=Calc.sum(apts);
@@ -1826,6 +1902,177 @@ const Owners = {
   }
 };
 
+// ====== Expenses (المصروفات من الصندوق) ======
+const Expenses = {
+  add(d,e){ d.expenses.push({ id:U.id('exp'), date:e.date, description:e.description, amount:e.amount, periodLabel:d.currentPeriod.label }); },
+  modal(){
+    const d=DB.get();
+    const rows=d.expenses.filter(x=>x.periodLabel===d.currentPeriod.label).map(x=>'<div class="own-apt" style="cursor:default"><span>'+U.dt(x.date)+' — '+U.esc(x.description)+'</span><span><b>'+U.fmt(x.amount)+'</b> <button class="btn btn-sm btn-ic btn-d" onclick="Expenses.del(\''+x.id+'\')"><i class="fas fa-trash"></i> حذف</button></span></div>').join('');
+    App.mo('المصروفات — '+d.currentPeriod.label,
+      '<div class="fg"><label>التاريخ</label><input type="date" class="fc" id="ex-date" value="'+new Date().toISOString().split('T')[0]+'"></div><div class="fg"><label>البيان</label><input type="text" class="fc" id="ex-desc"></div><div class="fg"><label>المبلغ</label><input type="number" class="fc" id="ex-amt" min="0" step="0.01"></div><p style="font-size:.75rem;color:var(--muted);margin-bottom:10px">المصروف يُخصم من الصندوق، ولا يُضاف على الملاك.</p>'+(rows||''),
+      '<button class="btn btn-p" onclick="Expenses.submit()"><i class="fas fa-plus"></i> إضافة مصروف</button><button class="btn" onclick="App.closeMo()">إغلاق</button>');
+  },
+  submit(){
+    const amount=Number(document.getElementById('ex-amt').value)||0, description=document.getElementById('ex-desc').value.trim();
+    if(amount<=0||!description){ U.toast('أدخل البيان والمبلغ','warn'); return; }
+    const d=DB.get(); this.add(d,{ date:document.getElementById('ex-date').value, description, amount });
+    DB.save(d); App.renderAll(); this.modal(); U.toast('تم تسجيل المصروف','ok');
+  },
+  del(id){
+    if(!confirm('حذف المصروف؟')) return;
+    const d=DB.get(); d.expenses=d.expenses.filter(x=>x.id!==id); DB.save(d); App.renderAll(); this.modal();
+  },
+  fund(d){
+    const sum=a=>a.reduce((s,x)=>s+(Number(x.amount)||0),0);
+    const now=d.expenses.filter(x=>x.periodLabel===d.currentPeriod.label);
+    const carried=(d.history||[]).reduce((s,h)=>s+(Number(h.totals?.maintCollected)||0),0)-sum(d.expenses.filter(x=>x.periodLabel!==d.currentPeriod.label));
+    const collected=Calc.sum(d.maintenance.apartments).paid, spent=sum(now);
+    return { now, carried, collected, spent, balance:carried+collected-spent };
+  },
+  print(){
+    const d=DB.get(), f=this.fund(d);
+    const rows=[...f.now].sort((a,b)=>String(a.date).localeCompare(String(b.date))).map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+U.dt(x.date)+'</td><td>'+U.esc(x.description)+'</td><td>'+U.fmt(x.amount)+'</td></tr>').join('')||'<tr><td colspan="4">لا توجد مصروفات مسجلة</td></tr>';
+    Exporter._go(U.esc('كشف المصروفات_'+d.currentPeriod.label),Exporter._head(d,'كشف المصروفات')+
+      '<table><thead><tr><th>م</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td></td><td></td><td>إجمالي المصروفات</td><td>'+U.fmt(f.spent)+'</td></tr></tfoot></table>'+
+      '<h3>رصيد الصندوق</h3><table><tbody><tr><td>مرحل من شهور سابقة</td><td>'+U.fmt(f.carried)+'</td></tr><tr><td>المحصل هذا الشهر</td><td>'+U.fmt(f.collected)+'</td></tr><tr><td>المصروفات هذا الشهر</td><td>'+U.fmt(f.spent)+'</td></tr><tr><td><b>الرصيد المتبقي</b></td><td><b>'+U.fmt(f.balance)+'</b></td></tr></tbody></table>');
+  }
+};
+
+// ====== WhatsApp import ======
+const WA = {
+  START:'2026-12-01', rows:[],
+  digits(s){ return String(s).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/(\d)[,٬](?=\d{3})/g,'$1'); },
+  norm(s){ return String(s).replace(/[\u064b-\u065f\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim(); },
+  parse(text){
+    const re=/^\[?(\d{1,2})\/(\d{1,2})\/(\d{2,4})[,،]?\s+(\d{1,2}:\d{2}(?::\d{2})?)\s*([APap][Mm]|ص|م)?\]?\s*(?:-\s*)?([^:]+?):\s?(.*)$/;
+    const out=[]; let cur=null;
+    this.digits(text).replace(/\r/g,'').replace(/\u202f/g,' ').split('\n').forEach(line=>{
+      const m=line.match(re);
+      if(m){
+        let a=+m[1], b=+m[2], y=+m[3]; if(y<100) y+=2000;
+        const monthFirst = b>12 || (a<=12 && line.startsWith('['));
+        const mo=monthFirst?a:b, day=monthFirst?b:a;
+        cur={ date:y+'-'+String(mo).padStart(2,'0')+'-'+String(day).padStart(2,'0'), time:m[4]+(m[5]||''), sender:m[6].trim(), text:m[7] };
+        out.push(cur);
+      } else if(/^\[?\d{1,2}\/\d{1,2}\/\d{2,4}/.test(line)) cur=null;
+      else if(cur) cur.text+='\n'+line;
+    });
+    return out;
+  },
+  core(name){ return this.norm(String(name).replace(/\(.*?\)/g,'').replace(/^\s*(أ\.|د\.|م\.|الاستاذ|الأستاذ|أستاذ|استاذ|الحاج|الحاجة|الدكتور|مدام)\s*/,'')); },
+  findOwner(s){
+    const t=this.norm(s);
+    const hit=DB.get().meta.owners.filter(o=>this.core(o.name).length>1 && (' '+t+' ').includes(this.core(o.name)));
+    return hit.length===1?hit[0].id:'';
+  },
+  hash(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))>>>0; return h.toString(36); },
+  extract(messages,from){
+    const d=DB.get(), seen=new Set(d.waSeen), rows=[], inBatch=new Set();
+    messages.forEach(m=>{
+      if(m.date<from) return;
+      m.text.split(/\n|\+|،(?=\s)|(?=[أا]صبح)|(?<![ء-ي])(?=و?(?:ال)?باق[يى])/).forEach(line=>{
+        const t=this.norm(line);
+        if(!t || /باقي|الباقي|عليه|متاخر|اجمالي|سرعه|المطلوب|omitted|<|deleted/.test(t)) return;
+        const found=[];
+        // مبلغ = رقم 50 فأكثر وليس جزءاً من تاريخ أو رقم هاتف
+        const nums=[...t.matchAll(/(?<![\d\/.\-])(\d{2,6}(?:\.\d+)?)(?![\d\/\-])/g)].filter(x=>+x[1]>=50 && !/^(19|20)\d\d$/.test(x[1])||/^\s*(ج|جنيه)/.test(t.slice(x.index+x[1].length)));
+        if(!nums.length) return;
+        const keys=[...t.matchAll(/(خصم|مصاريف|مصروف|شراء|مرتب|فاتوره)|(سداد|دفع|استلام|تحويل|واصل)/g)];
+        nums.forEach(n=>{
+          let best=null, dist=1e9;
+          keys.forEach(k=>{ const gap=n.index-k.index; const dd=gap>=0?gap:-gap+15; if(dd<dist){ dist=dd; best=k; } });
+          found.push({ amount:+n[1], type:best?(best[1]?'exp':'pay'):'' });
+        });
+        found.forEach(f=>{
+          const key=this.hash([m.date,m.time,m.sender,this.norm(line),f.amount].join('|'));
+          if(inBatch.has(key)) return; inBatch.add(key);
+          const owner=f.type==='exp'?'':(this.findOwner(line)||this.findOwner(m.sender));
+          const row={ key, date:m.date, sender:m.sender, text:line.trim(), amount:f.amount, type:f.type, owner };
+          row.done=seen.has(key);
+          row.dup=this.isDup(d,row);
+          row.checked=!row.done && !row.dup && (f.type==='exp' || (f.type==='pay' && !!owner));
+          rows.push(row);
+        });
+      });
+    });
+    // نفس العملية مكتوبة في رسالتين
+    rows.forEach((r,i)=>{ if(r.type && rows.slice(0,i).some(p=>p.type===r.type && p.amount===r.amount && p.owner===r.owner && this.near(p.date,r.date))){ r.dup=true; r.checked=false; } });
+    return rows;
+  },
+  near(a,b){ return Math.abs(new Date(a)-new Date(b))<=4*864e5; },
+  // هل المبلغ مسجل بالفعل في البرنامج؟
+  isDup(d,r){
+    if(r.type==='exp') return d.expenses.some(x=>Number(x.amount)===r.amount && this.near(x.date,r.date));
+    if(!r.owner) return false;
+    const ids=new Set(d.maintenance.apartments.filter(a=>a.ownerId===r.owner).map(a=>a.id));
+    const all=d.paymentsLog.concat(...(d.history||[]).map(h=>(h.paymentsLog||[]).concat(h.archivedPayments||[])));
+    const logs=[...new Map(all.map(p=>[[p.id,p.apartmentId,p.amount,p.date].join('|'),p])).values()].filter(p=>p.type==='maintenance' && ids.has(p.apartmentId) && this.near(p.date,r.date));
+    return logs.some(p=>p.amount===r.amount) || Math.abs(logs.reduce((s,p)=>s+p.amount,0)-r.amount)<0.01;
+  },
+
+  open(){
+    App.mo('استيراد من الواتس',
+      '<p style="font-size:.78rem;color:var(--muted);margin-bottom:10px">اختر ملف «تصدير الدردشة» (zip أو txt) أو الصق الرسائل. لن يُسجَّل شيء قبل مراجعتك.</p><div class="fg"><label>ملف الدردشة</label><input type="file" class="fc" id="wa-file" accept=".txt,.zip"></div><div class="fg"><label>أو الصق الرسائل هنا</label><textarea class="fc" id="wa-text" rows="5"></textarea></div><div class="fg"><label>ابدأ من تاريخ</label><input type="date" class="fc" id="wa-from" value="'+this.START+'"></div>',
+      '<button class="btn btn-p" onclick="WA.read()"><i class="fas fa-magnifying-glass"></i> استخراج</button><button class="btn" onclick="App.closeMo()">إلغاء</button>');
+  },
+  async unzipText(buf){
+    const v=new DataView(buf), u=new Uint8Array(buf);
+    let e=buf.byteLength-22; while(e>=0 && v.getUint32(e,true)!==0x06054b50) e--;
+    if(e<0) throw new Error('zip');
+    let p=v.getUint32(e+16,true);
+    for(let i=0,n=v.getUint16(e+10,true);i<n;i++){
+      const method=v.getUint16(p+10,true), size=v.getUint32(p+20,true), nl=v.getUint16(p+28,true), xl=v.getUint16(p+30,true), cl=v.getUint16(p+32,true), off=v.getUint32(p+42,true);
+      const name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));
+      if(/\.txt$/i.test(name)){
+        const start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true), data=u.slice(start,start+size);
+        if(method===0) return new TextDecoder().decode(data);
+        return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      }
+      p+=46+nl+xl+cl;
+    }
+    throw new Error('no txt');
+  },
+  async read(){
+    const f=document.getElementById('wa-file').files[0];
+    let text=document.getElementById('wa-text').value;
+    const from=document.getElementById('wa-from').value||this.START;
+    try{ if(f) text=/\.zip$/i.test(f.name)?await this.unzipText(await f.arrayBuffer()):await f.text(); }
+    catch(err){ U.toast('تعذّر قراءة الملف — جرّب ملف txt أو الصق الرسائل','err'); return; }
+    const msgs=this.parse(text);
+    if(!msgs.length){ U.toast('لم أتعرف على رسائل واتساب في هذا النص','warn'); return; }
+    this.rows=this.extract(msgs,from);
+    this.review();
+  },
+  review(){
+    if(!this.rows.length){ U.toast('لا توجد مبالغ في الرسائل من هذا التاريخ','info'); return; }
+    const owners=DB.get().meta.owners;
+    const html=this.rows.map((r,i)=>{
+      const note=r.done?'<span style="color:var(--muted)">استُوردت من قبل</span>':r.dup?'<span style="color:var(--warn)">قد تكون مكررة — راجعها</span>':(!r.type||(r.type==='pay'&&!r.owner))?'<span style="color:var(--warn)">أكمل النوع أو المالك</span>':'';
+      return '<div class="wa-row" data-i="'+i+'"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" class="wa-on" '+(r.checked?'checked':'')+(r.done?' disabled':'')+'><span><small>'+U.dt(r.date)+' — '+U.esc(r.sender)+'</small><br>'+U.esc(r.text)+'</span></label><div class="wa-f"><select class="filter-sel wa-type"><option value="">النوع؟</option><option value="pay" '+(r.type==='pay'?'selected':'')+'>دفعة من مالك</option><option value="exp" '+(r.type==='exp'?'selected':'')+'>مصروف</option></select><select class="filter-sel wa-own"><option value="">المالك؟</option>'+owners.map(o=>'<option value="'+o.id+'" '+(r.owner===o.id?'selected':'')+'>'+U.esc(o.name)+'</option>').join('')+'</select><input type="number" class="fc wa-amt" style="width:100px" value="'+r.amount+'"></div>'+note+'</div>';
+    }).join('');
+    App.mo('مراجعة قبل الإدخال ('+this.rows.length+')','<p style="font-size:.78rem;color:var(--warn);margin-bottom:8px">راجع كل سطر. الصور والرسائل الصوتية لا تُقرأ.</p>'+html,'<button class="btn btn-p" onclick="WA.apply()"><i class="fas fa-check"></i> اعتماد المحدد</button><button class="btn" onclick="App.closeMo()">إلغاء</button>');
+  },
+  apply(){
+    const d=DB.get(), picked=[];
+    for(const el of document.querySelectorAll('.wa-row')){
+      if(!el.querySelector('.wa-on').checked) continue;
+      const r={ ...this.rows[+el.dataset.i], type:el.querySelector('.wa-type').value, owner:el.querySelector('.wa-own').value, amount:Number(el.querySelector('.wa-amt').value)||0 };
+      if(!r.type || r.amount<=0 || (r.type==='pay' && !d.maintenance.apartments.some(a=>a.ownerId===r.owner))){ U.toast('أكمل النوع والمالك والمبلغ للسطر: '+r.text.slice(0,40),'warn'); el.scrollIntoView(); return; }
+      picked.push(r);
+    }
+    if(!picked.length){ U.toast('لم تحدد أي سطر','warn'); return; }
+    picked.forEach(r=>{
+      if(r.type==='exp') Expenses.add(d,{ date:r.date, description:r.text, amount:r.amount });
+      else {
+        const apts=d.maintenance.apartments.filter(a=>a.ownerId===r.owner);
+        Owners.split(apts,r.amount).forEach((v,i)=>{ if(v>0){ Maint.addPayment(d,apts[i],v,'من الواتس'); d.paymentsLog[d.paymentsLog.length-1].date=r.date+'T12:00:00'; } });
+      }
+      d.waSeen.push(r.key);
+    });
+    DB.save(d); App.closeMo(); App.renderAll(); U.toast('تم إدخال '+picked.length+' عملية','ok');
+  }
+};
+
 // ====== Unified (بحث برقم الشقة) ======
 const Unified = {
   openByNumber(num){
@@ -1858,7 +2105,7 @@ const Reports = {
     const t=Calc.sum(d.maintenance.apartments);
     const card=(label,val,color)=>'<div style="padding:14px;border-radius:var(--rs);text-align:center;border:1px solid var(--border)"><div style="color:var(--muted);font-size:.75rem;margin-bottom:4px">'+label+'</div><div style="font-size:1.1rem;font-weight:900;color:'+color+'">'+val+'</div></div>';
     const x=this.tables(d);
-    document.getElementById('report-content').innerHTML='<div style="text-align:center;margin-bottom:24px"><h2 style="font-size:1.2rem;margin-bottom:4px">تقرير '+U.esc(d.currentPeriod.label)+'</h2><p style="color:var(--muted)">'+U.esc(d.meta.buildingName)+'</p></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:24px">'+card('تكلفة الصيانة',U.fmt(Maint.tc()),'var(--warn)')+card('المحصل',U.fmt(t.paid),'var(--ok)')+card('صافي المتبقي',U.fmt(t.rem),t.rem>=-0.009?'var(--ok)':'var(--err)')+'</div>'+x.owners+x.apts+x.items+
+    document.getElementById('report-content').innerHTML='<div style="text-align:center;margin-bottom:24px"><h2 style="font-size:1.2rem;margin-bottom:4px">تقرير '+U.esc(d.currentPeriod.label)+'</h2><p style="color:var(--muted)">'+U.esc(d.meta.buildingName)+'</p></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:24px">'+card('تكلفة الصيانة',U.fmt(Maint.tc()),'var(--warn)')+card('المحصل',U.fmt(t.paid),'var(--ok)')+card('صافي المتبقي',U.fmt(t.rem),t.rem>=-0.009?'var(--ok)':'var(--err)')+'</div>'+x.owners+x.items+
       '<div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-p" onclick="Exporter.full()"><i class="fas fa-file-pdf"></i> تصدير / طباعة التقرير</button></div>';
   }
 };
@@ -1891,9 +2138,20 @@ const Exporter = {
     this._go(U.esc('كشف أرصدة الملاك_'+d.currentPeriod.label),this._head(d,'كشف أرصدة الملاك')+
       '<table><thead><tr><th>م</th><th>المالك</th><th>الشقق</th><th>رصيد سابق</th><th>مستحق الشهر</th><th>المدفوع</th><th>رصيد له</th><th>رصيد عليه</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td></td><td>الإجمالي</td><td></td><td></td><td>'+v(t.due)+'</td><td>'+v(t.paid)+'</td><td>'+v(credit)+'</td><td>'+v(debt)+'</td></tr></tfoot></table>');
   },
-  maintenance(){ this._run('كشف حساب الصيانة',['items','apts']); },
+  paid(){
+    const d=DB.get(); let total=0;
+    const list=Owners.groups().filter(g=>g.t.paid>0.009);
+    const rows=list.map((g,i)=>{
+      total+=g.t.paid;
+      const ids=new Set(g.apts.map(a=>a.id));
+      const dates=[...new Set(d.paymentsLog.filter(p=>p.type==='maintenance'&&ids.has(p.apartmentId)&&p.periodLabel===d.currentPeriod.label).map(p=>U.dt(p.date)))];
+      return '<tr><td>'+(i+1)+'</td><td>'+U.esc(g.name)+'</td><td>'+g.apts.map(a=>U.esc(a.number)).join(' ، ')+'</td><td>'+(dates.join(' ، ')||'—')+'</td><td>'+U.fmt(g.t.paid)+'</td><td>'+(g.t.rem>=-0.009?'سدد بالكامل':'باقي '+U.fmt(-g.t.rem))+'</td></tr>';
+    }).join('')||'<tr><td colspan="6">لا توجد مدفوعات هذا الشهر</td></tr>';
+    this._go(U.esc('كشف المسددين_'+d.currentPeriod.label),this._head(d,'كشف مجمل بمن سدد')+'<table><thead><tr><th>م</th><th>المالك</th><th>الشقق</th><th>تاريخ السداد</th><th>المدفوع</th><th>الحالة</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td></td><td>الإجمالي ('+list.length+')</td><td></td><td></td><td>'+U.fmt(total)+'</td><td></td></tr></tfoot></table>');
+  },
+  maintenance(){ this._run('كشف حساب الصيانة',['items','owners']); },
   combined(){ this._run('كشف حسابات الملاك',['owners']); },
-  full(){ this._run('التقرير الكلي',['owners','apts','items']); }
+  full(){ this._run('التقرير الكلي',['owners','items']); }
 };
 
 // ====== Settings ======
@@ -1909,6 +2167,7 @@ const Settings = {
     Owners.renderSettings();
     Backup.renderList();
     DriveBackup.renderStatus();
+    Links.load();
     PWA.refreshStatus();
   },
   save(){
@@ -1923,6 +2182,7 @@ const Settings = {
     d.currentPeriod.label=document.getElementById('s-period').value.trim()||d.currentPeriod.label;
     d.maintenance.apartments=nums.map(n=>d.maintenance.apartments.find(a=>String(a.number)===String(n))||DB.newApt(n));
     d.meta.maintenanceAptNumbers=nums;
+    Cfg.set({buildingName:d.meta.buildingName});
     DB.save(d); App.calcCurrent(); U.toast('تم حفظ الإعدادات','ok');
   },
   rollover(){
@@ -1963,7 +2223,7 @@ const PWA = {
     if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
       const hadCtl=!!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtl && !this._rl){ this._rl=true; location.reload(); } });
-      navigator.serviceWorker.register('sw.js')
+      navigator.serviceWorker.register('sw.js?v='+APP_VERSION)
         .then(reg=>{
           try{ reg.update(); }catch(e){}
           reg.addEventListener('updatefound',()=>{
@@ -2186,17 +2446,17 @@ const Snap = {
 
 const ApartmentStatement={
  selected:null,activeTab:'details',query:'',
- open(id){App.closeMo();this.selected=id;this.activeTab='details';document.querySelectorAll('.statement-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab==='details'));App.go('statement')},
- apt(id){return DB.get()?.maintenance.apartments.find(a=>a.id===id)||null},
- label(a){const n=Owners.nameOf(a);return 'شقة '+a.number+(n?' — '+n:'')},
- ids(){const d=DB.get();return d?d.maintenance.apartments.map(a=>a.id):[]},
- logs(a){const d=DB.get(),out=[],seen=new Set();const add=l=>(l||[]).forEach(p=>{if(p.apartmentId!==a.id&&String(p.apartmentNumber)!==String(a.number))return;const k=p.id||[p.date,p.amount].join('|');if(!seen.has(k)){seen.add(k);out.push(p)}});add(d.paymentsLog);(d.history||[]).forEach(h=>{add(h.paymentsLog);add(h.archivedPayments)});return out},
- tx(id){const d=DB.get(),a=this.apt(id);if(!a)return[];const r=[];d.maintenance.items.forEach(it=>{if((it.aptIds||[]).includes(id))r.push({date:it.date,type:'due',amount:(Number(it.cost)||0)/it.aptIds.length,description:it.description||'بند صيانة',notes:it.notes||'',status:'due'})});this.logs(a).forEach(p=>{const adj=p.type==='maintenance_adjustment';r.push({date:p.date,type:p.type,amount:Number(p.amount)||0,description:p.notes||(adj?'تسوية رصيد':'سداد'),notes:[p.periodLabel,p.ownerName].filter(Boolean).join(' — '),status:adj?'adjustment':'paid'})});return r.sort((x,y)=>new Date(y.date||0)-new Date(x.date||0))},
+ open(id){App.closeMo();const x=DB.get().maintenance.apartments.find(a=>a.id===id);this.selected=x&&Owners.get(x.ownerId)?x.ownerId:id;this.activeTab='details';document.querySelectorAll('.statement-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab==='details'));App.go('statement')},
+ apt(id){const d=DB.get();if(!d)return null;const o=Owners.get(id),apts=o?Owners.apts(id):d.maintenance.apartments.filter(a=>a.id===id);if(!apts.length)return null;const t=Calc.sum(apts);return{id,owner:o,apts,number:apts.map(a=>a.number).join(' ، '),previousBalance:t.prev,totalDue:t.due,paidAmount:t.paid,remaining:t.rem}},
+ label(a){return a.owner?a.owner.name+' — شقق '+a.number:'شقة '+a.number},
+ ids(){const d=DB.get();return d?[...Owners.list().filter(o=>Owners.apts(o.id).length).map(o=>o.id),...Owners.apts(null).map(a=>a.id)]:[]},
+ logs(a){const d=DB.get(),out=[],seen=new Set(),ids=new Set(a.apts.map(x=>x.id));const add=l=>(l||[]).forEach(p=>{if(!ids.has(p.apartmentId))return;const k=(p.id||p.date)+'|'+p.apartmentId+'|'+p.amount;if(!seen.has(k)){seen.add(k);out.push(p)}});add(d.paymentsLog);(d.history||[]).forEach(h=>{add(h.paymentsLog);add(h.archivedPayments)});return out},
+ tx(id){const d=DB.get(),a=this.apt(id);if(!a)return[];const r=[];d.maintenance.items.forEach(it=>{const n=a.apts.filter(x=>(it.aptIds||[]).includes(x.id)).length;if(n)r.push({date:it.date,type:'due',amount:n*(Number(it.cost)||0)/it.aptIds.length,description:it.description||'بند صيانة',notes:it.notes||'',status:'due'})});const m=new Map();this.logs(a).forEach(p=>{const adj=p.type==='maintenance_adjustment',desc=p.notes||(adj?'تسوية رصيد':'سداد'),notes=p.periodLabel||'',k=[String(p.date).slice(0,10),p.type,desc,notes].join('|');const e=m.get(k);if(e)e.amount+=Number(p.amount)||0;else m.set(k,{date:p.date,type:p.type,amount:Number(p.amount)||0,description:desc,notes,status:adj?'adjustment':'paid'})});return r.concat([...m.values()]).sort((x,y)=>new Date(y.date||0)-new Date(x.date||0))},
  totals(id){const a=this.apt(id)||{},remaining=Number(a.remaining)||0;return{due:Number(a.totalDue)||0,paid:Number(a.paidAmount)||0,remaining,outstanding:Math.max(0,-remaining),previous:Number(a.previousBalance)||0}},
  status(r){return r<-.009?['due','مديون']:r>.009?['credit','له رصيد']:['paid','مسدد']},
  date(v){if(!v)return'—';const d=new Date(v);return isNaN(d)?U.esc(v):d.toLocaleDateString('ar-EG',{day:'numeric',month:'numeric',year:'numeric'})},
  type(t){return({due:'صيانة',maintenance:'سداد',maintenance_adjustment:'تسوية'})[t]||'معاملة'},
- render(){const ns=this.ids();if(!ns.includes(this.selected))this.selected=ns[0]||null;document.getElementById('st-count').textContent=ns.length+' شقة';this.list();this.content();document.getElementById('st-updated').textContent='آخر تحديث '+new Date().toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})},
+ render(){const ns=this.ids();if(!ns.includes(this.selected))this.selected=ns[0]||null;document.getElementById('st-count').textContent=ns.length+' حساب';this.list();this.content();document.getElementById('st-updated').textContent='آخر تحديث '+new Date().toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})},
  list(){const e=document.getElementById('st-apt-list');if(!e)return;const q=this.query.trim().toLowerCase(),ns=this.ids().filter(id=>!q||this.label(this.apt(id)).toLowerCase().includes(q));e.innerHTML=ns.length?ns.map(id=>{const t=this.totals(id),s=this.status(t.remaining);return`<div class="statement-apt ${id===this.selected?'active':''}" onclick="ApartmentStatement.select('${id}')"><div class="statement-apt-info"><strong>${U.esc(this.label(this.apt(id)))}</strong><small>${s[1]} • ${this.tx(id).length} حركة</small></div><div class="statement-apt-balance"><strong class="${s[0]==='due'?'statement-balance-danger':'statement-balance-ok'}">${U.fmt(Math.abs(t.remaining))}</strong><small>${s[1]}</small></div></div>`}).join(''):'<div class="statement-empty"><i class="fas fa-building-circle-exclamation"></i><p>لا توجد شقق مطابقة للبحث</p></div>'},
  select(id){this.selected=id;this.activeTab='details';document.querySelectorAll('.statement-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab==='details'));this.list();this.content()},
  filter(q){this.query=q||'';this.list()},
@@ -2205,10 +2465,10 @@ const ApartmentStatement={
  cards(t){return`<div class="st-summary-grid"><div class="st-card danger"><span class="label">المطلوب سداده</span><span class="value">${U.fmt(t.outstanding)}</span><span class="hint">المديونية الحالية</span></div><div class="st-card success"><span class="label">المدفوع</span><span class="value">${U.fmt(t.paid)}</span><span class="hint">هذا الشهر</span></div><div class="st-card"><span class="label">مستحق الشهر</span><span class="value">${U.fmt(t.due)}</span><span class="hint">رصيد سابق: ${U.fmt(t.previous)}</span></div><div class="st-card"><span class="label">الرصيد</span><span class="value ${t.remaining<-.009?'st-red':'st-green'}">${U.fmt(t.remaining)}</span><span class="hint">بعد التسويات</span></div></div>`},
  summary(t){const s=this.status(t.remaining);return this.cards(t)+`<div class="st-section"><div class="st-section-head"><h3>ملخص الحساب الحالي</h3></div><div class="st-scroll"><table class="st-current-table"><thead><tr><th>رصيد سابق</th><th>المستحق</th><th>المدفوع</th><th>الحالة</th></tr></thead><tbody><tr><td class="num">${U.fmt(t.previous)}</td><td class="num due">${U.fmt(t.due)}</td><td class="num paid">${U.fmt(t.paid)}</td><td><span class="st-status ${s[0]}">${s[1]}</span></td></tr></tbody></table></div></div>`},
  details(t){const rows=this.tx(this.selected).map(r=>{const p=r.status==='paid',d=r.status==='due';return`<div class="st-tx"><div class="date">${this.date(r.date)}</div><div><span class="type">${this.type(r.type)}</span></div><div class="desc"><strong>${U.esc(r.description)}</strong><small>${U.esc(r.notes)}</small></div><div class="amount ${p?'positive':d?'negative':''}">${p?'+ ':''}${U.fmt(r.amount)}</div><div class="status"><span class="st-status ${p?'paid':d?'due':'closed'}">${p?'مسدد':d?'مستحق':'تعديل'}</span></div></div>`}).join('');return this.cards(t)+`<div class="st-section"><div class="st-section-head"><h3>كشف الحساب المفصل</h3><span>الأحدث أولاً</span></div><div class="st-tx-list">${rows||'<div class="statement-empty"><i class="fas fa-receipt"></i><p>لا توجد معاملات مسجلة</p></div>'}</div></div><div class="st-actions"><button class="btn btn-p" onclick="ApartmentStatement.print()"><i class="fas fa-print"></i> طباعة كشف الحساب</button><button class="btn" onclick="ApartmentStatement.pay()"><i class="fas fa-money-bill-wave"></i> تسجيل دفعة</button></div>`},
- old(a,t){const items=[];(DB.get().history||[]).forEach(h=>{const m=(h.maintSnap?.apartments||[]).find(x=>String(x.number)===String(a.number));if(m)items.push({p:h.periodLabel||'فترة سابقة',d:h.closedAt,rem:Number(m.remaining)||0,due:Number(m.totalDue)||0,owner:m.ownerName||''})});const rows=items.reverse().map(i=>`<div class="st-old-row"><div><div class="old-title">${U.esc(i.p)}</div><div class="old-muted">إغلاق ${this.date(i.d)}${i.owner?' — '+U.esc(i.owner):''}</div></div><div><span class="old-muted">استحقاق</span><br><strong>${U.fmt(i.due)}</strong></div><div class="old-amount ${i.rem<-.009?'st-red':'st-green'}">${U.fmt(Math.abs(i.rem))}</div><div class="old-status"><span class="st-status ${i.rem<-.009?'due':'closed'}">${i.rem<-.009?'رُحّل كمديونية':'مسدد'}</span></div></div>`).join('');return this.cards(t)+`<div class="st-section"><div class="st-section-head"><h3>الشهور السابقة</h3></div>${rows||'<div class="statement-empty"><i class="fas fa-circle-check"></i><p>لا توجد فترات قديمة مؤرشفة</p></div>'}</div>`},
+ old(a,t){const items=[];(DB.get().history||[]).forEach(h=>{const f=(h.maintSnap?.apartments||[]).filter(x=>a.apts.some(y=>y.id===x.id));const m=f.length?{remaining:Calc.sum(f).rem,totalDue:f.reduce((s,x)=>s+(Number(x.totalDue)||0),0),ownerName:f[0].ownerName}:null;if(m)items.push({p:h.periodLabel||'فترة سابقة',d:h.closedAt,rem:Number(m.remaining)||0,due:Number(m.totalDue)||0,owner:m.ownerName||''})});const rows=items.reverse().map(i=>`<div class="st-old-row"><div><div class="old-title">${U.esc(i.p)}</div><div class="old-muted">إغلاق ${this.date(i.d)}${i.owner?' — '+U.esc(i.owner):''}</div></div><div><span class="old-muted">استحقاق</span><br><strong>${U.fmt(i.due)}</strong></div><div class="old-amount ${i.rem<-.009?'st-red':'st-green'}">${U.fmt(Math.abs(i.rem))}</div><div class="old-status"><span class="st-status ${i.rem<-.009?'due':'closed'}">${i.rem<-.009?'رُحّل كمديونية':'مسدد'}</span></div></div>`).join('');return this.cards(t)+`<div class="st-section"><div class="st-section-head"><h3>الشهور السابقة</h3></div>${rows||'<div class="statement-empty"><i class="fas fa-circle-check"></i><p>لا توجد فترات قديمة مؤرشفة</p></div>'}</div>`},
  refresh(){App.calcCurrent()},
- pay(){if(this.selected)Maint.payModal(this.selected)},
- print(){const a=this.apt(this.selected);if(!a)return;const d=DB.get(),t=this.totals(a.id),rows=this.tx(a.id).map(r=>`<tr><td>${this.date(r.date)}</td><td>${this.type(r.type)}</td><td>${U.esc(r.description)}</td><td>${U.fmt(r.amount)}</td></tr>`).join('');Exporter._go(U.esc('كشف شقة '+a.number),Exporter._head(d,'كشف حساب '+U.esc(this.label(a)))+`<div class="cards">${Exporter._card('رصيد سابق',U.fmt(t.previous))}${Exporter._card('مستحق الشهر',U.fmt(t.due))}${Exporter._card('المدفوع',U.fmt(t.paid))}${Exporter._card('المتبقي',U.fmt(t.remaining))}</div><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الوصف</th><th>المبلغ</th></tr></thead><tbody>${rows}</tbody></table>`)}
+ pay(){const a=this.apt(this.selected);if(!a)return;a.owner?Owners.payModal(a.owner.id):Maint.payModal(a.id)},
+ print(){const a=this.apt(this.selected);if(!a)return;const d=DB.get(),t=this.totals(a.id),rows=this.tx(a.id).map(r=>`<tr><td>${this.date(r.date)}</td><td>${this.type(r.type)}</td><td>${U.esc(r.description)}</td><td>${U.fmt(r.amount)}</td></tr>`).join('');Exporter._go(U.esc('كشف '+this.label(a)),Exporter._head(d,'كشف حساب '+U.esc(this.label(a)))+`<div class="cards">${Exporter._card('رصيد سابق',U.fmt(t.previous))}${Exporter._card('مستحق الشهر',U.fmt(t.due))}${Exporter._card('المدفوع',U.fmt(t.paid))}${Exporter._card('المتبقي',U.fmt(t.remaining))}</div><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الوصف</th><th>المبلغ</th></tr></thead><tbody>${rows}</tbody></table>`)}
 };
 
 // ====== App ======
@@ -2286,6 +2546,7 @@ const App = {
   },
 
   async init(){
+    Links.fromHash();
     Log.load(); Log._renderBtn();
     if(typeof PWA!=='undefined') PWA.init();
     if(!(await DB.init())) DB.save(DB.fresh(), { skipPush: true, skipLog: true });
